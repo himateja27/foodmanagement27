@@ -50,7 +50,7 @@ DJANGO_SECRET_KEY=a-long-random-secret
 DEBUG=true
 FRONTEND_URL=http://localhost:5173
 GEMINI_API_KEY=your-gemini-key
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.1-flash-lite
 ```
 
 Obtain `GEMINI_API_KEY` from Google AI Studio, keep it only in `backend/.env`, and never put it in `VITE_*` variables. Supported Gemini model names can be selected with `GEMINI_MODEL` without changing business logic.

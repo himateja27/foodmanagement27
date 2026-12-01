@@ -147,5 +147,5 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = 'same-origin'
 X_FRAME_OPTIONS = 'DENY'
 GEMINI_API_KEY = env('GEMINI_API_KEY', default='')
-GEMINI_MODEL = env('GEMINI_MODEL', default='gemini-2.5-flash')
+GEMINI_MODEL = env('GEMINI_MODEL', default='gemini-3.1-flash-lite')
 AI_MAX_MESSAGES_PER_DAY = env.int('AI_MAX_MESSAGES_PER_DAY', default=50)

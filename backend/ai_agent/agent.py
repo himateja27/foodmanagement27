@@ -1,3 +1,5 @@
+import logging
+
 from django.conf import settings
 from google import genai
 from google.genai import types
@@ -6,6 +8,7 @@ from .prompts import SYSTEM_PROMPT
 from .tools import AITools
 from .vector_store import semantic_food_search
 
+logger = logging.getLogger(__name__)
 
 TOOL_SCHEMAS = [
     ('search_food', 'Search available menu records by name and filters.', {'food_name': 'string', 'category': 'string', 'food_type': 'string', 'max_price': 'number', 'minimum_rating': 'number'}, []),
@@ -63,6 +66,7 @@ class FoodHubAgent:
             try:
                 response = self.client.models.generate_content(model=settings.GEMINI_MODEL, contents=contents, config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT, tools=self.declarations(), automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True), temperature=0.3, max_output_tokens=700))
             except Exception as exc:
+                logger.exception('Gemini generation failed', extra={'gemini_error_type': type(exc).__name__, 'gemini_error_code': getattr(exc, 'code', None)})
                 raise GeminiServiceError('FoodHub AI is temporarily unavailable. Please try again shortly.') from exc
             calls = response.function_calls or []
             if not calls:
