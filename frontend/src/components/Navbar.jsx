@@ -36,6 +36,9 @@ export default function Navbar() {
           <div className="primary-links">
             <NavLink end to="/">Home</NavLink>
             <NavLink to={location.pathname === '/' ? '#menu' : '/#menu'}>Food</NavLink>
+            <NavLink to="/restaurants">Restaurants</NavLink>
+            {user?.role === 'CUSTOMER' && <NavLink to="/orders">My Orders</NavLink>}
+            {user && ['RESTAURANT_OWNER', 'RESTAURANT_STAFF'].includes(user.role) && <NavLink to="/kitchen">Kitchen</NavLink>}
             <button type="button" onClick={() => navigate('/?diet=veg')}>Veg</button>
             <button type="button" onClick={() => navigate('/?diet=non-veg')}>Non-Veg</button>
           </div>

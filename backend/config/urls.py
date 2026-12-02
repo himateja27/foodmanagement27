@@ -8,4 +8,5 @@ urlpatterns = [
     path('api/cart/', include('cart.urls')),
     path('api/orders/', include('orders.urls')),
     path('api/ai/', include('ai_agent.urls')),
+    path('api/restaurants/', include('restaurants.urls')),
 ]

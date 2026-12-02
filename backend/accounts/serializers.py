@@ -49,8 +49,8 @@ class LoginSerializer(serializers.Serializer):
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ('id', 'full_name', 'email', 'mobile', 'date_joined')
-        read_only_fields = ('id', 'email', 'date_joined')
+        fields = ('id', 'full_name', 'email', 'mobile', 'role', 'date_joined')
+        read_only_fields = ('id', 'email', 'role', 'date_joined')
 
     def validate_full_name(self, value):
         value = ' '.join(value.split())

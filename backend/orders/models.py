@@ -7,7 +7,11 @@ class Order(models.Model):
     class Status(models.TextChoices):
         PLACED = 'PLACED', 'Placed'
         CONFIRMED = 'CONFIRMED', 'Confirmed'
+        ACCEPTED = 'ACCEPTED', 'Accepted'
+        REJECTED = 'REJECTED', 'Rejected'
         PREPARING = 'PREPARING', 'Preparing'
+        READY_FOR_PICKUP = 'READY_FOR_PICKUP', 'Ready for pickup'
+        PICKED_UP = 'PICKED_UP', 'Picked up'
         OUT_FOR_DELIVERY = 'OUT_FOR_DELIVERY', 'Out for delivery'
         DELIVERED = 'DELIVERED', 'Delivered'
         CANCELLED = 'CANCELLED', 'Cancelled'
@@ -17,6 +21,7 @@ class Order(models.Model):
         DEMO_CARD = 'card', 'Demo card'
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='orders')
+    restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.PROTECT, related_name='orders')
     order_number = models.CharField(max_length=24, unique=True, db_index=True)
     total_amount = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
     subtotal = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])

@@ -7,12 +7,15 @@ from ai_agent.agent import FoodHubAgent
 from ai_agent.models import AIConversation, AIMessage, VectorDocument
 from ai_agent.vector_store import rebuild_food_index, semantic_food_search
 from products.models import Food
+from restaurants.models import Restaurant
 
 
 class AIAgentAPITests(APITestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(username='buyer@example.com', email='buyer@example.com', full_name='AI Buyer', mobile='9876543210', password='Secure#123')
-        self.food = Food.objects.create(name='Chicken Biryani', description='Chicken rice', category='Biryani', food_type='NON_VEG', price='249.00', rating='4.8')
+        owner = get_user_model().objects.create_user(username='owner@example.com', email='owner@example.com', full_name='AI Owner', mobile='9876543211', password='Secure#123', role='RESTAURANT_OWNER')
+        self.restaurant = Restaurant.objects.create(owner=owner, name='AI Kitchen', slug='ai-kitchen', address='24 Residency Road', pincode='560001')
+        self.food = Food.objects.create(restaurant=self.restaurant, name='Chicken Biryani', description='Chicken rice', category='Biryani', food_type='NON_VEG', price='249.00', rating='4.8')
 
     @patch('ai_agent.services.FoodHubAgent.run')
     def test_public_recommendation_persists_history(self, agent_run):

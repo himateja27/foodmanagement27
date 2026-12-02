@@ -19,8 +19,8 @@ class OrderSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Order
-        fields = ('id', 'order_number', 'customer_name', 'mobile_number', 'delivery_address', 'pincode', 'payment_method', 'status', 'subtotal', 'delivery_charge', 'total_amount', 'created_at', 'items')
-        read_only_fields = ('id', 'order_number', 'status', 'subtotal', 'delivery_charge', 'total_amount', 'created_at', 'items')
+        fields = ('id', 'order_number', 'restaurant', 'customer_name', 'mobile_number', 'delivery_address', 'pincode', 'payment_method', 'status', 'subtotal', 'delivery_charge', 'total_amount', 'created_at', 'items')
+        read_only_fields = ('id', 'order_number', 'restaurant', 'status', 'subtotal', 'delivery_charge', 'total_amount', 'created_at', 'items')
 
     def validate_customer_name(self, value):
         value = ' '.join(value.split())

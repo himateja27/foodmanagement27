@@ -15,6 +15,10 @@ def create_order(user, validated_data):
         if not summary['items']:
             raise ValidationError({'cart': 'Cannot place an order with an empty cart.'})
         items = locked_items
+        restaurant_ids = {item.food.restaurant_id for item in items}
+        if len(restaurant_ids) != 1:
+            raise ValidationError({'cart': 'A single order must contain food from one restaurant.'})
+        restaurant = items[0].food.restaurant
         for item in items:
             item.food.refresh_from_db(fields=['is_available', 'price'])
             if not item.food.is_available:
@@ -22,6 +26,7 @@ def create_order(user, validated_data):
         summary = cart_summary(user)
         order = Order.objects.create(
             user=user,
+            restaurant=restaurant,
             order_number=f"FH{secrets.token_hex(5).upper()}",
             customer_name=validated_data['customer_name'],
             delivery_address=validated_data['delivery_address'],

@@ -19,13 +19,14 @@ export default function Home() {
   const deferredSearch = useDeferredValue(search)
   const params = useMemo(() => ({
     search: deferredSearch.trim(),
+    restaurant: searchParams.get('restaurant') || '',
     type: filters.diet === 'all' ? '' : filters.diet,
     category: filters.category === 'All' ? '' : filters.category,
     max_price: filters.maxPrice,
     min_rating: filters.minRating || '',
     sort: filters.sort,
     page_size: 50
-  }), [deferredSearch, filters])
+  }), [deferredSearch, filters, searchParams])
 
   useEffect(() => {
     getFoodCategories().then((categories) => setCategoryOptions(['All', ...categories])).catch(() => {})

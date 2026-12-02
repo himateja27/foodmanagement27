@@ -20,6 +20,7 @@ backend/
   cart/                  Protected SQLite cart and totals service
   orders/                Transactional order API and purchase snapshots
   ai_agent/              Gemini service, controlled tools, RAG, vector store
+  restaurants/           Restaurant ownership, staff, menu operations
   common/                Pagination and API exception layers
 ```
 
@@ -117,12 +118,28 @@ POST   /api/orders/create/
 GET    /api/orders/
 GET    /api/orders/<id>/
 GET    /api/orders/<id>/status/
+POST   /api/orders/<id>/transition/
+
+GET/POST  /api/restaurants/
+GET       /api/restaurants/manage/
+GET/POST  /api/restaurants/<id>/menu/
+PATCH     /api/restaurants/<id>/menu/<food_id>/
 
 POST   /api/ai/chat/
 GET    /api/ai/conversations/<id>/
 ```
 
 Food queries support `search`, `category`, `type`/`food_type`, `min_price`, `max_price`, `min_rating`, `sort`, pagination, and available-item filtering.
+
+## Roles, Restaurants, and Orders
+
+Users have one backend-controlled role: `CUSTOMER`, `RESTAURANT_OWNER`, `RESTAURANT_STAFF`, `DELIVERY_PARTNER`, or `ADMIN`. Public registration always creates a customer; role elevation is handled through trusted administration, never a client registration field.
+
+Every food and order belongs to a restaurant. Restaurant operators may manage only restaurants where they are the owner or an explicit staff member. The cart now enforces one restaurant per fulfillment order and rejects mixed kitchens. Existing catalogue data was migrated to `FoodHub Kitchen` using a historical data migration.
+
+Restaurant staff can move orders only through valid transitions: placed/confirmed to accepted or rejected, accepted to preparing, and preparing to ready for pickup. Delivery transitions require a real assignment and are intentionally not enabled in this phase.
+
+The React navigation now includes Restaurants, customer-only My Orders, and Kitchen Dashboard for restaurant owners/staff. Order creation, menu toggles, accept/reject, and preparation actions use Django APIs with backend permissions.
 
 ## Validation and Orders
 
@@ -161,6 +178,6 @@ npm run lint
 npm run build
 ```
 
-Backend tests cover strict registration, duplicate rejection, login, protected profile access, refresh, logout blacklisting, catalog search/filtering, cart ownership, quantity updates, authoritative totals, order creation/history/status, empty-cart rejection, AI history, vector RAG retrieval, tool schema, and confirmation-gated cart actions.
+Backend tests cover strict registration, duplicate rejection, role exposure, login, protected profile access, refresh, logout blacklisting, catalog search/filtering, restaurant ownership, menu authorization, one-restaurant cart enforcement, order transitions, authoritative totals, order creation/history/status, empty-cart rejection, AI history, vector RAG retrieval, tool schema, and confirmation-gated cart actions.
 
 Gemini orchestration is unit-tested with a controlled mock. A live successful Gemini response additionally requires a valid, active `GEMINI_API_KEY`; the backend never fabricates an AI answer when the provider is missing or unavailable.

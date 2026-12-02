@@ -26,6 +26,7 @@ INSTALLED_APPS = [
     'cart',
     'orders',
     'ai_agent',
+    'restaurants',
 ]
 
 MIDDLEWARE = [

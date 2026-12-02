@@ -1,7 +1,10 @@
 from django.core.management.base import BaseCommand
 
+from django.contrib.auth import get_user_model
+
 from ai_agent.vector_store import rebuild_food_index
 from products.models import Food
+from restaurants.models import Restaurant
 
 FOODS = [
     ('Chicken Biryani', 'Fragrant basmati rice layered with tender chicken, saffron and aromatic spices.', 'Biryani', 'NON_VEG', 249, 4.8, 30, 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=900&q=85', ['Basmati rice', 'Chicken', 'Saffron', 'Fried onion', 'Mint']),
@@ -23,9 +26,11 @@ class Command(BaseCommand):
     help = 'Idempotently seed the FoodHub menu.'
 
     def handle(self, *args, **options):
+        owner, _ = get_user_model().objects.get_or_create(email='restaurant@foodhub.local', defaults={'username': 'restaurant-foodhub', 'full_name': 'FoodHub Restaurant Owner', 'mobile': '9000000001', 'role': 'RESTAURANT_OWNER', 'is_active': False, 'password': '!'})
+        restaurant, _ = Restaurant.objects.get_or_create(slug='foodhub-kitchen', defaults={'owner': owner, 'name': 'FoodHub Kitchen', 'description': 'FoodHub demo kitchen', 'address': 'Bengaluru, India', 'pincode': '560001'})
         created = 0
         for name, description, category, food_type, price, rating, preparation_time, image, ingredients in FOODS:
-            _, was_created = Food.objects.update_or_create(name=name, defaults={'description': description, 'category': category, 'food_type': food_type, 'price': price, 'rating': rating, 'preparation_time': preparation_time, 'image': image, 'ingredients': ingredients, 'is_available': True})
+            _, was_created = Food.objects.update_or_create(name=name, defaults={'restaurant': restaurant, 'description': description, 'category': category, 'food_type': food_type, 'price': price, 'rating': rating, 'preparation_time': preparation_time, 'image': image, 'ingredients': ingredients, 'is_available': True})
             created += int(was_created)
         rebuild_food_index()
         self.stdout.write(self.style.SUCCESS(f'Food seed and vector index complete. {created} created; {len(FOODS) - created} updated.'))

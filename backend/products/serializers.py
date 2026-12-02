@@ -6,10 +6,12 @@ from .models import Food
 class FoodSerializer(serializers.ModelSerializer):
     type = serializers.SerializerMethodField()
     time = serializers.SerializerMethodField()
+    restaurant_name = serializers.CharField(source='restaurant.name', read_only=True)
+    restaurant_id = serializers.IntegerField(source='restaurant.id', read_only=True)
 
     class Meta:
         model = Food
-        fields = ('id', 'name', 'description', 'category', 'food_type', 'type', 'price', 'image', 'rating', 'preparation_time', 'time', 'ingredients', 'is_available')
+        fields = ('id', 'name', 'description', 'category', 'food_type', 'type', 'price', 'image', 'rating', 'preparation_time', 'time', 'ingredients', 'is_available', 'restaurant_id', 'restaurant_name')
         read_only_fields = fields
 
     def get_type(self, obj):

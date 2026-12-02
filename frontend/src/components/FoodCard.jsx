@@ -22,7 +22,7 @@ export default function FoodCard({ food }) {
           <span className="diet-label">{food.type === 'veg' ? 'Veg' : 'Non-veg'}</span>
         </div>
         <p>{food.description}</p>
-        <div className="food-meta"><span><FiClock /> {food.time}</span><span>Freshly prepared</span></div>
+        <div className="food-meta"><span><FiClock /> {food.time}</span><span>{food.restaurant_name || 'FoodHub Kitchen'}</span></div>
         <div className="food-footer">
           <div><small>Starting at</small><strong>₹{food.price}</strong></div>
           <button type="button" className="add-button" onClick={add} disabled={loading}><FiPlus /> Add</button>

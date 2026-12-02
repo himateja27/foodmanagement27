@@ -7,6 +7,7 @@ class Food(models.Model):
         VEG = 'VEG', 'Vegetarian'
         NON_VEG = 'NON_VEG', 'Non-vegetarian'
 
+    restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.PROTECT, related_name='foods')
     name = models.CharField(max_length=160, unique=True)
     description = models.TextField()
     category = models.CharField(max_length=80, db_index=True)

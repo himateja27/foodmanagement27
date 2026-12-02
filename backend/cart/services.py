@@ -33,7 +33,11 @@ def add_food(user, food_id, quantity):
     except Food.DoesNotExist:
         raise NotFound('Food is unavailable or does not exist.')
     with transaction.atomic():
-        item, created = CartItem.objects.select_for_update().get_or_create(cart=get_user_cart(user), food=food, defaults={'quantity': quantity})
+        cart = get_user_cart(user)
+        existing_restaurant = cart.items.values_list('food__restaurant_id', flat=True).first()
+        if existing_restaurant and existing_restaurant != food.restaurant_id:
+            raise ValidationError({'cart': 'Your cart already contains food from another restaurant. Clear it before switching restaurants.'})
+        item, created = CartItem.objects.select_for_update().get_or_create(cart=cart, food=food, defaults={'quantity': quantity})
         if not created:
             item.quantity = min(item.quantity + quantity, MAX_QUANTITY)
             item.save(update_fields=['quantity', 'updated_at'])
