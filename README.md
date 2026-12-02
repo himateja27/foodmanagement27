@@ -50,6 +50,7 @@ Edit `backend/.env` with local values:
 DJANGO_SECRET_KEY=a-long-random-secret
 DEBUG=true
 FRONTEND_URL=http://localhost:5173
+REDIS_URL=
 GEMINI_API_KEY=your-gemini-key
 GEMINI_MODEL=gemini-3.1-flash-lite
 ```
@@ -62,7 +63,12 @@ Initialize the database:
 python manage.py migrate
 python manage.py seed_foods
 python manage.py createsuperuser
+python manage.py migrate
+python manage.py seed_foods
+# Development convenience:
 python manage.py runserver
+# ASGI/WebSocket server:
+daphne -b 0.0.0.0 -p 8000 config.asgi:application
 ```
 
 The seed command is idempotent and rebuilds the `VectorDocument` SQLite index. The API runs at `http://localhost:8000`.
@@ -76,7 +82,38 @@ cp .env.example .env
 npm run dev
 ```
 
-Set `VITE_API_URL=http://localhost:8000/api` when using a non-default backend URL. Vite runs at `http://localhost:5173`.
+Set `VITE_API_URL=http://localhost:8000/api` and `VITE_WS_URL=ws://localhost:8000` when using non-default endpoints. Vite runs at `http://localhost:5173`.
+
+## Realtime / WebSockets
+
+Daphne serves both HTTP and WebSockets. Configured private endpoints are:
+
+```text
+/ws/orders/<order_id>/
+/ws/delivery/<order_id>/
+/ws/notifications/
+/ws/support/<conversation_id>/
+```
+
+React connects through the reusable `useWebSocket` hook. The hook validates JSON, deduplicates event IDs, reconnects with bounded exponential backoff, and closes sockets when components unmount. No JWT is placed in a WebSocket URL. The server authenticates the HttpOnly refresh cookie, validates `Origin`, verifies user/order/conversation ownership, and rejects terminal order tracking sessions.
+
+Important events are persisted as `Notification` records. WebSockets deliver immediate updates, while the REST endpoint restores notifications for offline users or reconnects.
+
+With an empty `REDIS_URL`, local development uses Django's in-memory channel layer. Production and multi-process development should use:
+
+```dotenv
+REDIS_URL=redis://localhost:6379/0
+```
+
+On macOS, install and start Redis with:
+
+```bash
+brew install redis
+brew services start redis
+redis-cli ping
+```
+
+The project configures `channels-redis` automatically when `REDIS_URL` is set. This environment did not provide a Redis daemon, so Redis-backed multi-process communication is configured and dependency-tested but was not live-tested here.
 
 ## JWT and Session Strategy
 
@@ -178,6 +215,6 @@ npm run lint
 npm run build
 ```
 
-Backend tests cover strict registration, duplicate rejection, role exposure, login, protected profile access, refresh, logout blacklisting, catalog search/filtering, restaurant ownership, menu authorization, one-restaurant cart enforcement, order transitions, authoritative totals, order creation/history/status, empty-cart rejection, AI history, vector RAG retrieval, tool schema, and confirmation-gated cart actions.
+Backend tests cover strict registration, duplicate rejection, role exposure, login, protected profile access, refresh, logout blacklisting, catalog search/filtering, restaurant ownership, menu authorization, one-restaurant cart enforcement, order transitions, authoritative totals, order creation/history/status, empty-cart rejection, AI history, vector RAG retrieval, tool schema, confirmation-gated cart actions, real Channels handshakes, cookie authentication, origin rejection, private order ownership, terminal order rejection, notification delivery, message validation, and disconnect cleanup.
 
 Gemini orchestration is unit-tested with a controlled mock. A live successful Gemini response additionally requires a valid, active `GEMINI_API_KEY`; the backend never fabricates an AI answer when the provider is missing or unavailable.

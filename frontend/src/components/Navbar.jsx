@@ -3,6 +3,7 @@ import { FiMenu, FiSearch, FiShoppingBag, FiUser } from 'react-icons/fi'
 import { useState } from 'react'
 import useAuth from '../context/useAuth.js'
 import useCart from '../context/useCart.js'
+import RealtimeNotifications from './RealtimeNotifications.jsx'
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
@@ -52,6 +53,7 @@ export default function Navbar() {
             ) : (
               <><NavLink className="login-link" to="/login">Log in</NavLink><NavLink className="signup-link" to="/signup">Sign up</NavLink></>
             )}
+            <RealtimeNotifications />
             <NavLink className="cart-link" to="/cart" aria-label={`Cart with ${itemCount} items`}>
               <FiShoppingBag /><span className="cart-count">{itemCount}</span>
             </NavLink>

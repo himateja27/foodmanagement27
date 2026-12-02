@@ -2,6 +2,7 @@ from django.db import transaction
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from accounts.models import User
+from realtime.events import notify_user, publish_order_event
 
 from .models import Order
 
@@ -43,4 +44,6 @@ def transition_order(order_id, actor, target_status):
             raise ValidationError({'status': f'Cannot transition {order.status} to {target_status}.'})
         order.status = target_status
         order.save(update_fields=['status', 'updated_at'])
+        notify_user(order.user, 'order_status', 'Order updated', f'Order #{order.order_number} is now {order.status.replace("_", " ").lower()}.', {'order_id': order.id, 'status': order.status})
+        publish_order_event(order)
         return order

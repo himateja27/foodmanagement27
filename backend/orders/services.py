@@ -5,6 +5,7 @@ from rest_framework.exceptions import ValidationError
 
 from cart.models import CartItem
 from cart.services import cart_summary
+from realtime.events import notify_user, publish_order_event
 from .models import Order, OrderItem
 
 
@@ -42,4 +43,7 @@ def create_order(user, validated_data):
             for item in summary['items']
         ])
         locked_items[0].cart.items.all().delete()
+        notify_user(user, 'order_placed', 'Order placed', f'Order #{order.order_number} was placed successfully.', {'order_id': order.id, 'status': order.status})
+        notify_user(restaurant.owner, 'restaurant_order', 'New order received', f'Order #{order.order_number} is waiting for action.', {'order_id': order.id, 'status': order.status})
+        publish_order_event(order)
         return order

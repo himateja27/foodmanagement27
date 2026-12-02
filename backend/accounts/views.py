@@ -12,7 +12,7 @@ from .services import authenticate_user, issue_tokens
 
 
 def set_refresh_cookie(response, refresh_token):
-    response.set_cookie('foodhub_refresh', refresh_token, max_age=int(settings.SIMPLE_JWT['REFRESH_TOKEN_LIFETIME'].total_seconds()), httponly=True, secure=not settings.DEBUG, samesite='Lax', path='/api/auth/')
+    response.set_cookie('foodhub_refresh', refresh_token, max_age=int(settings.SIMPLE_JWT['REFRESH_TOKEN_LIFETIME'].total_seconds()), httponly=True, secure=not settings.DEBUG, samesite='Lax', path='/')
     return response
 
 
@@ -73,7 +73,7 @@ class LogoutView(APIView):
             except TokenError:
                 pass
         response = Response(status=status.HTTP_204_NO_CONTENT)
-        response.delete_cookie('foodhub_refresh', path='/api/auth/')
+        response.delete_cookie('foodhub_refresh', path='/')
         return response
 
 
